@@ -224,20 +224,16 @@ jobs:
           EOF
 
           GRADLE_FILE="android/app/build.gradle"
-          if ! grep -q "androidx.documentfile:documentfile" "$GRADLE_FILE"; then
-            python3 -c '
-          from pathlib import Path
-          p = Path("android/app/build.gradle")
-          text = p.read_text(encoding="utf-8")
-          target = "dependencies {"
-          insert = "dependencies {\n    implementation \"androidx.documentfile:documentfile:1.0.1\""
-          if target in text:
-              p.write_text(text.replace(target, insert, 1), encoding="utf-8")
-          '
+          if [ -f "$GRADLE_FILE" ] && ! grep -q "androidx.documentfile:documentfile" "$GRADLE_FILE"; then
+            sed -i 's/dependencies {/dependencies {\n    implementation "androidx.documentfile:documentfile:1.0.1"/' "$GRADLE_FILE"
           fi
 
       - name: Sync Capacitor
-        run: npx cap sync android
+        run: |
+          ls -la www
+          npx cap copy android
+          npx cap sync android
+          ls -la android/app/src/main/assets/public
 
       - name: Build Debug APK
         working-directory: android
