@@ -223,10 +223,15 @@ jobs:
           }
           EOF
 
-          GRADLE_FILE="android/app/build.gradle"
-          if [ -f "$GRADLE_FILE" ] && ! grep -q "androidx.documentfile:documentfile" "$GRADLE_FILE"; then
-            sed -i 's/dependencies {/dependencies {\n    implementation "androidx.documentfile:documentfile:1.0.1"/' "$GRADLE_FILE"
-          fi
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/build.gradle")
+          if p.exists():
+              text = p.read_text(encoding="utf-8")
+              dep = 'implementation "androidx.documentfile:documentfile:1.0.1"'
+              if dep not in text and "dependencies {" in text:
+                  p.write_text(text.replace("dependencies {", f"dependencies {{\n    {dep}", 1), encoding="utf-8")
+          PY
 
       - name: Sync Capacitor
         run: |
