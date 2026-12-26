@@ -1,1 +1,8 @@
-
+{
+  "appId": "jp.example.slotlog",
+  "appName": "スロ収支ログ",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
